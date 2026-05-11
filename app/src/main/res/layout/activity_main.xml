@@ -33,7 +33,20 @@
             android:id="@+id/button2"
             android:layout_width="132dp"
             android:layout_height="wrap_content"
-            android:text="Tela 2" />
+            android:text="Cadastro" />
+
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="135dp"
+            android:layout_height="wrap_content"
+            android:text="Login" />
+
+        <Button
+            android:id="@+id/btnUsuarios"
+            android:layout_width="137dp"
+            android:layout_height="wrap_content"
+            android:text="Usuários" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

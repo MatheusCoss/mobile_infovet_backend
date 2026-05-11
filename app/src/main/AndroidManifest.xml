@@ -12,13 +12,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Teste2">
         <activity
+            android:name=".Login"
+            android:exported="false" />
+        <activity
             android:name=".Inicial"
             android:exported="false" />
         <activity
             android:name=".Cadastro"
-            android:exported="false" />
-        <activity
-            android:name=".Tela2"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

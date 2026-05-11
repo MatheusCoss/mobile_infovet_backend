@@ -2,6 +2,7 @@ package com.example.teste2
 
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -18,13 +19,13 @@ class Inicial : AppCompatActivity() {
         helper = DatabaseHelper(this)
         val db = helper.readableDatabase // Abre para leitura
         val cursor = db.rawQuery("SELECT * FROM ${DatabaseHelper.TABLE_NAME}", null)
-
         if (cursor.moveToFirst()) {
             do {
                 val nome = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NOME))
                 val email = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_EMAIL))
                 val senha = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_SENHA))
-                println("Usuário: $nome Email: $email Senha: $senha")
+                val salt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_SALT))
+                Log.e("MeusUsuarios", "Usuário: $nome Email: $email Senha: $senha Salt: $salt")
             } while (cursor.moveToNext())
         }
         cursor.close()

@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.Button
 import android.widget.Toast
 import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
 
 class Cadastro : AppCompatActivity() {
 
@@ -24,7 +25,7 @@ class Cadastro : AppCompatActivity() {
     private lateinit var senha: EditText
 
     private lateinit var cadastrar: Button
-    private lateinit var helper: SQLiteOpenHelper
+    private lateinit var helper: DatabaseHelper
 
 
 
@@ -34,7 +35,7 @@ class Cadastro : AppCompatActivity() {
         setContentView(R.layout.activity_cadastro)
 
         helper = DatabaseHelper(this)
-        val db = helper.writableDatabase
+
 
 
         texto_usuario = findViewById(R.id.texto_usuario)
@@ -50,15 +51,29 @@ class Cadastro : AppCompatActivity() {
 
 
         cadastrar.setOnClickListener {
-            val values = ContentValues().apply {
-                put(DatabaseHelper.COL_NOME, usuario.text.toString())
-                put(DatabaseHelper.COL_EMAIL, email.text.toString())
-                put(DatabaseHelper.COL_SENHA, senha.text.toString())
-            }
-            val newRowId = db.insert(DatabaseHelper.TABLE_NAME, null, values)
 
-            Toast.makeText(this, newRowId.toString(), Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, Inicial::class.java)
+            if(helper.verificarEmailExiste(email.text.toString())){
+                email.error = "Este e-mail já está cadastrado!"
+                Toast.makeText(this, "E-mail já em uso. Tente fazer login.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            if(!isSenhaForte(senha.text.toString())){
+                senha.error = "A senha deve ter no mínimo 8 caracteres, 1 letra maiúscula, 1 minúscula, 1 número e 1 caractere especial."
+                Toast.makeText(this, "Senha muito fraca!", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            val salt = gerarSalt()
+            val senha_hash = gerarHashSenha(senha.text.toString() + salt + Config.pepper)
+
+
+            val usuario = CadastroModel(usuario.text.toString(), email.text.toString(), senha_hash, salt)
+            val row_id = helper.addUsuario(usuario)
+
+
+            Toast.makeText(this, row_id.toString(), Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, Login::class.java)
             startActivity(intent)
         }
 
