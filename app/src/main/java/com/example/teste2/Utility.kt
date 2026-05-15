@@ -21,8 +21,24 @@ fun gerarSalt(): String {
     return saltBytes.joinToString("") { "%02x".format(it) }
 }
 
+fun gerarToken(): String {
+    val random = SecureRandom()
+    val saltBytes = ByteArray(32)
+    random.nextBytes(saltBytes)
+
+    return saltBytes.joinToString("") { "%02x".format(it) }
+}
+
+
+
 fun isSenhaForte(senha: String): Boolean {
 
     val regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#$%^&+=!]).{8,}$".toRegex()
     return regex.matches(senha)
+}
+fun getExpiracao(): Long{
+    val tempoAtual = System.currentTimeMillis()
+    val vinteQuatroHorasEmMilissegundos = 24 * 60 * 60 * 1000 // 86.400.000 ms
+    val tempoExpiracao = tempoAtual + vinteQuatroHorasEmMilissegundos
+    return tempoExpiracao
 }

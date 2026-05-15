@@ -41,6 +41,16 @@ class Login : AppCompatActivity() {
                 val hash = gerarHashSenha(inputSenha.text.toString() + usuario.salt + Config.pepper)
                 if(hash == usuario.senha){
                     Toast.makeText(this, "Login efetuado com sucesso! Bem-vindo, ${usuario.usuario}", Toast.LENGTH_SHORT).show()
+
+                    val expiracao = getExpiracao()
+                    val token = gerarToken()
+
+                    val sessao = SessionModel(usuario.email, token, expiracao)
+                    helper.addSessao(sessao)
+
+
+
+
                     val intent = Intent(this, Inicial::class.java)
                     startActivity(intent)
                     finish()

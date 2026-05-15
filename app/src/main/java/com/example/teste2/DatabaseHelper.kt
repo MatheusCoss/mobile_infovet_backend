@@ -4,11 +4,20 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
+object TableSession {
+    const val TABLE_NAME  = "Sessao"
+    const val COL_ID = "Id"
+    const val COL_EMAIL = "Email"
+    const val COL_TOKEN = "Token"
+    const val COL_EXPIRATION = "Expiration"
+}
+
+
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
         private const val DATABASE_NAME = "MeuBanco.db"
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 4
         const val TABLE_NAME = "Usuarios"
         const val COL_ID = "id"
         const val COL_NOME = "nome"
@@ -21,6 +30,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     override fun onCreate(db: SQLiteDatabase?) {
         val createTable = "CREATE TABLE $TABLE_NAME ($COL_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COL_NOME TEXT, $COL_EMAIL TEXT, $COL_SENHA TEXT, $COL_SALT TEXT)"
         db?.execSQL(createTable)
+        val createTableSessao = "CREATE TABLE ${TableSession.TABLE_NAME} (${TableSession.COL_ID} INTEGER PRIMARY KEY AUTOINCREMENT, ${TableSession.COL_TOKEN} TEXT, ${TableSession.COL_EMAIL} TEXT,  ${TableSession.COL_EXPIRATION} INTEGER)"
+        db?.execSQL(createTableSessao)
     }
 
     // Chamado quando a versão do banco muda
@@ -41,6 +52,32 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         val newRowId = db.insert(TABLE_NAME, null, values)
 
         return newRowId
+    }
+
+    fun addSessao(sessao: SessionModel): Long {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(TableSession.COL_EMAIL, sessao.email)
+            put(TableSession.COL_TOKEN, sessao.token)
+            put(TableSession.COL_EXPIRATION, sessao.expericao)
+        }
+        val newRowId = db.insert(TableSession.TABLE_NAME, null, values)
+        return newRowId
+    }
+
+    fun checkSessao(token: String, tempoAtual: Long): Boolean {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM sessao WHERE token = ? AND data_expiracao > ?",
+            arrayOf(token, tempoAtual.toString())
+        )
+        if (cursor.moveToFirst()) {
+            cursor.close()
+            return true
+        } else {
+            cursor.close()
+            return false
+        }
     }
 
     fun verificarEmailExiste(emailDigitado: String): Boolean {
