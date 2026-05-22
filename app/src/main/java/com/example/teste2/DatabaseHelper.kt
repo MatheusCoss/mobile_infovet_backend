@@ -12,23 +12,26 @@ object TableSession {
     const val COL_EXPIRATION = "Expiration"
 }
 
+object TableUsuarios {
+    const val TABLE_NAME = "Usuarios"
+    const val COL_ID = "id"
+    const val COL_NOME = "nome"
+    const val COL_EMAIL = "email"
+    const val COL_TELEFONE = "telefone"
+    const val COL_SENHA = "senha"
+    const val COL_SALT = "salt"
+}
 
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
         private const val DATABASE_NAME = "MeuBanco.db"
-        private const val DATABASE_VERSION = 4
-        const val TABLE_NAME = "Usuarios"
-        const val COL_ID = "id"
-        const val COL_NOME = "nome"
-        const val COL_EMAIL = "email"
-        const val COL_SENHA = "senha"
-        const val COL_SALT = "salt"
+        private const val DATABASE_VERSION = 7
     }
 
     // Chamado na primeira vez que o banco é acessado
     override fun onCreate(db: SQLiteDatabase?) {
-        val createTable = "CREATE TABLE $TABLE_NAME ($COL_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COL_NOME TEXT, $COL_EMAIL TEXT, $COL_SENHA TEXT, $COL_SALT TEXT)"
+        val createTable = "CREATE TABLE ${TableUsuarios.TABLE_NAME} (${TableUsuarios.COL_ID} INTEGER PRIMARY KEY AUTOINCREMENT, ${TableUsuarios.COL_NOME} TEXT, ${TableUsuarios.COL_EMAIL} TEXT, ${TableUsuarios.COL_TELEFONE} TEXT, ${TableUsuarios.COL_SENHA} TEXT, ${TableUsuarios.COL_SALT} TEXT)"
         db?.execSQL(createTable)
         val createTableSessao = "CREATE TABLE ${TableSession.TABLE_NAME} (${TableSession.COL_ID} INTEGER PRIMARY KEY AUTOINCREMENT, ${TableSession.COL_TOKEN} TEXT, ${TableSession.COL_EMAIL} TEXT,  ${TableSession.COL_EXPIRATION} INTEGER)"
         db?.execSQL(createTableSessao)
@@ -36,7 +39,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
 
     // Chamado quando a versão do banco muda
     override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
-        db?.execSQL("DROP TABLE IF EXISTS $TABLE_NAME")
+        db?.execSQL("DROP TABLE IF EXISTS ${TableUsuarios.TABLE_NAME}")
         onCreate(db)
     }
 
@@ -44,12 +47,13 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         val db = writableDatabase
 
         val values = ContentValues().apply {
-            put(COL_NOME, usuario.usuario)
-            put(COL_EMAIL, usuario.email)
-            put(COL_SENHA, usuario.senha)
-            put(COL_SALT, usuario.salt)
+            put(TableUsuarios.COL_NOME, usuario.usuario)
+            put(TableUsuarios.COL_EMAIL, usuario.email)
+            put(TableUsuarios.COL_TELEFONE, usuario.telefone)
+            put(TableUsuarios.COL_SENHA, usuario.senha)
+            put(TableUsuarios.COL_SALT, usuario.salt)
         }
-        val newRowId = db.insert(TABLE_NAME, null, values)
+        val newRowId = db.insert(TableUsuarios.TABLE_NAME, null, values)
 
         return newRowId
     }
@@ -68,7 +72,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     fun checkSessao(token: String, tempoAtual: Long): Boolean {
         val db = this.readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM sessao WHERE token = ? AND data_expiracao > ?",
+            "SELECT * FROM ${TableSession.TABLE_NAME} WHERE ${TableSession.COL_TOKEN} = ? AND ${TableSession.COL_EXPIRATION} > ?",
             arrayOf(token, tempoAtual.toString())
         )
         if (cursor.moveToFirst()) {
@@ -83,37 +87,30 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     fun verificarEmailExiste(emailDigitado: String): Boolean {
         val db = this.readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_NAME WHERE $COL_EMAIL = ?",
+            "SELECT * FROM ${TableUsuarios.TABLE_NAME} WHERE ${TableUsuarios.COL_EMAIL} = ?",
             arrayOf(emailDigitado)
         )
-
         val existe = cursor.count > 0
-
         cursor.close()
-
         return existe
     }
 
     fun buscarUsuarioPorEmail(emailDigitado: String): CadastroModel? {
         val db = this.readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_NAME WHERE $COL_EMAIL = ?",
+            "SELECT * FROM ${TableUsuarios.TABLE_NAME} WHERE ${TableUsuarios.COL_EMAIL} = ?",
             arrayOf(emailDigitado)
         )
 
         var usuarioEncontrado: CadastroModel? = null
 
-        // Se o cursor achar algo (moveToFirst for true), extraímos os dados
         if (cursor.moveToFirst()) {
-            val nome = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOME))
-            val emailBanco = cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL))
-            val senhaHash = cursor.getString(cursor.getColumnIndexOrThrow(COL_SENHA))
-
-            // ATENÇÃO: Lembre-se de ter a constante COL_SALT no topo do seu DatabaseHelper!
-            val salt = cursor.getString(cursor.getColumnIndexOrThrow(COL_SALT)) // Troque pelo nome da sua coluna de salt
-
-            // Monta o objeto com os dados que vieram do banco
-            usuarioEncontrado = CadastroModel(nome, emailBanco, senhaHash, salt)
+            val nome = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_NOME))
+            val emailBanco = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_EMAIL))
+            val telefone = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_TELEFONE))
+            val senhaHash = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_SENHA))
+            val salt = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_SALT))
+            usuarioEncontrado = CadastroModel(nome, emailBanco, telefone, senhaHash, salt)
         }
 
         cursor.close()

@@ -18,13 +18,13 @@ class Inicial : AppCompatActivity() {
 
         helper = DatabaseHelper(this)
         val db = helper.readableDatabase // Abre para leitura
-        val cursor = db.rawQuery("SELECT * FROM ${DatabaseHelper.TABLE_NAME}", null)
+        val cursor = db.rawQuery("SELECT * FROM ${TableUsuarios.TABLE_NAME}", null)
         if (cursor.moveToFirst()) {
             do {
-                val nome = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NOME))
-                val email = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_EMAIL))
-                val senha = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_SENHA))
-                val salt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_SALT))
+                val nome = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_NOME))
+                val email = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_EMAIL))
+                val senha = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_SENHA))
+                val salt = cursor.getString(cursor.getColumnIndexOrThrow(TableUsuarios.COL_SALT))
                 Log.e("MeusUsuarios", "Usuário: $nome Email: $email Senha: $senha Salt: $salt")
             } while (cursor.moveToNext())
         }

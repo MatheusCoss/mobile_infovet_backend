@@ -20,9 +20,11 @@ class Cadastro : AppCompatActivity() {
     private lateinit var usuario: EditText
     private lateinit var texto_email: TextView
     private lateinit var email: EditText
+    private lateinit var telefone: EditText
 
     private lateinit var texto_senha: TextView
     private lateinit var senha: EditText
+
 
     private lateinit var cadastrar: Button
     private lateinit var helper: DatabaseHelper
@@ -44,8 +46,11 @@ class Cadastro : AppCompatActivity() {
         texto_email = findViewById(R.id.text_email)
         email = findViewById(R.id.inputEmail)
 
+
+
         texto_senha = findViewById(R.id.text_senha)
         senha = findViewById(R.id.inputSenha)
+        telefone = findViewById(R.id.inputTelefone)
 
         cadastrar = findViewById(R.id.btnCadastrar)
 
@@ -68,7 +73,7 @@ class Cadastro : AppCompatActivity() {
             val senha_hash = gerarHashSenha(senha.text.toString() + salt + Config.pepper)
 
 
-            val usuario = CadastroModel(usuario.text.toString(), email.text.toString(), senha_hash, salt)
+            val usuario = CadastroModel(usuario.text.toString(), email.text.toString(),telefone.text.toString(), senha_hash, salt)
             val row_id = helper.addUsuario(usuario)
 
 
