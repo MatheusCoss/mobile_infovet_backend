@@ -68,6 +68,12 @@ class Cadastro : AppCompatActivity() {
                 Toast.makeText(this, "Senha muito fraca!", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
+            Log.e("MeusUsuarios", "")
+            if(!validTelefone(telefone.text.toString())){
+                telefone.error = "O telefone deve ser valido"
+                Toast.makeText(this, "Telefone Inválido!", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
 
             val salt = gerarSalt()
             val senha_hash = gerarHashSenha(senha.text.toString() + salt + Config.pepper)

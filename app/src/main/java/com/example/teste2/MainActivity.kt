@@ -57,7 +57,9 @@ class MainActivity : AppCompatActivity() {
         btn4 = findViewById(R.id.btnLogin)
 
         btn1.setOnClickListener {
-            text1.setText("Bom dia")
+            viewModel.deslogar {
+                Toast.makeText(this, "Deslogado", Toast.LENGTH_LONG).show()
+            }
         }
 
         btn2.setOnClickListener {

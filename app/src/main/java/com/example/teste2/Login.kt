@@ -63,8 +63,6 @@ class Login : AppCompatActivity() {
                         startActivity(intent)
                         finish()
                     }
-
-
                 }else{
                     Toast.makeText(this, "E-mail ou senha incorretos.", Toast.LENGTH_LONG).show()
                 }

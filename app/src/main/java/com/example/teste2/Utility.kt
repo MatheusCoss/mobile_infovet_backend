@@ -36,6 +36,15 @@ fun isSenhaForte(senha: String): Boolean {
     val regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#$%^&+=!]).{8,}$".toRegex()
     return regex.matches(senha)
 }
+
+fun validTelefone(telefone: String): Boolean {
+
+    val regex = "^(?:(?:\\+|00)?55\\s?)?(?:\\(?([1-9][0-9])\\)?\\s?)?(9?\\d{4}-?\\d{4})$".toRegex()
+    return regex.matches(telefone)
+}
+
+
+
 fun getExpiracao(): Long{
     val tempoAtual = System.currentTimeMillis()
     val vinteQuatroHorasEmMilissegundos = 24 * 60 * 60 * 1000 // 86.400.000 ms

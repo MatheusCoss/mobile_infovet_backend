@@ -26,7 +26,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
 
     companion object {
         private const val DATABASE_NAME = "MeuBanco.db"
-        private const val DATABASE_VERSION = 7
+        private const val DATABASE_VERSION = 8
     }
 
     // Chamado na primeira vez que o banco é acessado
@@ -40,6 +40,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     // Chamado quando a versão do banco muda
     override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
         db?.execSQL("DROP TABLE IF EXISTS ${TableUsuarios.TABLE_NAME}")
+        db?.execSQL("DROP TABLE IF EXISTS ${TableSession.TABLE_NAME}")
         onCreate(db)
     }
 

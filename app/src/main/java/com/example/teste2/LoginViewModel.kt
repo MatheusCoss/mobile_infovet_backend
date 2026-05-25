@@ -24,15 +24,19 @@ class LoginViewModel(private val sessionManager: SessionManager, private val dat
         }
     }
 
+    fun deslogar(onDeslogar: () -> Unit){
+        viewModelScope.launch {
+            sessionManager.clearSession()
+            onDeslogar()
+        }
+    }
+
 
 
     fun realizarLogin(email: String, token: String, onSucesso: () -> Unit) {
-        // O viewModelScope gerencia o ciclo de vida da coroutine automaticamente
         viewModelScope.launch {
             try {
-                // Salva a sessão de forma assíncrona
                 sessionManager.saveSession(token, email)
-                // Atualize o estado da tela aqui (ex: Login com sucesso)
                 onSucesso()
             } catch (e: Exception) {
                 e.printStackTrace()

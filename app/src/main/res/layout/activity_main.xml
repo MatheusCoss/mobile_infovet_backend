@@ -24,12 +24,6 @@
             android:text="Hello World!" />
 
         <Button
-            android:id="@+id/button1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Trocar texto" />
-
-        <Button
             android:id="@+id/button2"
             android:layout_width="132dp"
             android:layout_height="wrap_content"
@@ -46,6 +40,12 @@
             android:layout_width="137dp"
             android:layout_height="wrap_content"
             android:text="Usuários" />
+
+        <Button
+            android:id="@+id/button1"
+            android:layout_width="138dp"
+            android:layout_height="wrap_content"
+            android:text="Deslogar" />
 
     </LinearLayout>
 
